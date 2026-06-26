@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { useApp } from '../contexts/AppContext'
+import { motion, AnimatePresence } from 'framer-motion'
 
 const TechStack = () => {
   const { activeTech, setActiveTech } = useApp()
@@ -7,22 +8,22 @@ const TechStack = () => {
 
   const techStackData = {
     frontend: [
-      { 
-        name: 'React', 
+      {
+        name: 'React',
         level: 'Expert',
         description: 'Advanced React with Hooks, Context API, and Performance Optimization',
         projects: ['E-commerce Platform', 'Task Management App', 'Weather Dashboard'],
         notes: 'Specialized in React 18 features, custom hooks, and state management'
       },
-      { 
-        name: 'JavaScript', 
+      {
+        name: 'JavaScript',
         level: 'Expert',
         description: 'ES6+, Modern JavaScript, Async/Await, Functional Programming',
         projects: ['All Projects'],
         notes: 'Strong foundation in modern JavaScript patterns and best practices'
       },
-      { 
-        name: 'TypeScript', 
+      {
+        name: 'TypeScript',
         level: 'Advanced',
         description: 'TypeScript for type-safe applications and better developer experience',
         projects: ['Enterprise Applications'],
@@ -30,55 +31,54 @@ const TechStack = () => {
       }
     ],
     backend: [
-      { 
-        name: 'Node.js', 
+      {
+        name: 'Node.js',
         level: 'Advanced',
         description: 'Server-side JavaScript, Express.js, REST APIs, Microservices',
         projects: ['E-commerce Backend', 'API Services'],
         notes: 'Building scalable backend systems with Node.js'
       },
-      { 
-        name: 'Python', 
+      {
+        name: 'Python',
         level: 'Intermediate',
         description: 'Django, Flask, Data Analysis, Automation Scripts',
         projects: ['Data Processing Tools'],
         notes: 'Python for backend and data-related tasks'
       }
     ],
-      database: [
-     { 
-        name: 'MySql', 
+    database: [
+      {
+        name: 'MySQL',
         level: 'Advanced',
-        description: 'NoSQL Database, Mongoose ODM, Database Design',
+        description: 'Relational Database, SQL Queries, Optimization',
         projects: ['User Management Systems'],
-        notes: 'Expert in MongoDB aggregation and optimization'
-      },   
-     { 
-        name: 'MongoDB', 
+        notes: 'Proficient in database design and aggregation'
+      },
+      {
+        name: 'MongoDB',
         level: 'Intermediate',
         description: 'NoSQL Database, Mongoose ODM, Database Design',
-        projects: ['User Management Systems'],
-        notes: 'Expert in MongoDB aggregation and optimization'
+        projects: ['Full Stack Projects'],
+        notes: 'Experience with document-oriented storage'
       }
     ],
-
     tools: [
-      { 
-        name: 'Git', 
+      {
+        name: 'Git',
         level: 'Expert',
         description: 'Version Control, GitHub, GitLab, CI/CD Pipelines',
         projects: ['All Projects'],
         notes: 'Proficient in Git workflows and team collaboration'
       },
-      { 
-        name: 'Docker', 
+      {
+        name: 'Docker',
         level: 'Intermediate',
         description: 'Containerization, Docker Compose, Deployment',
         projects: ['Production Applications'],
         notes: 'Containerizing applications for deployment'
       },
-      { 
-        name: 'AWS', 
+      {
+        name: 'AWS',
         level: 'Intermediate',
         description: 'EC2, S3, Lambda, CloudFront, Deployment',
         projects: ['Web Applications'],
@@ -86,19 +86,19 @@ const TechStack = () => {
       }
     ],
     analytics: [
-      { 
-        name: 'powerBI', 
+      {
+        name: 'Power BI',
         level: 'Expert',
         description: 'Graphs, Charts, Data Visualization, Dashboards',
-        projects: ['IPL Dahboard'],
+        projects: ['IPL Dashboard'],
         notes: 'Creating interactive dashboards and reports'
       },
-      { 
-        name: 'Tableau', 
+      {
+        name: 'Tableau',
         level: 'Intermediate',
-        description: 'Graphs, Charts, Data Visualization, Dashboards',
-        projects: ['NA'],
-        notes: 'Creating interactive dashboards and reports'
+        description: 'Data Visualization, Dashboards',
+        projects: ['Analytics Projects'],
+        notes: 'Creating visual insights from raw data'
       }
     ]
   }
@@ -106,247 +106,253 @@ const TechStack = () => {
   const categories = [
     { id: 'frontend', name: 'Frontend', icon: '🎨' },
     { id: 'backend', name: 'Backend', icon: '⚙️' },
-    { id: 'database', name: 'Database', icon: '⚙️' },
-    { id: 'tools', name: 'Tools & DevOps', icon: '🛠️' },
-    { id: 'analytics', name: 'Data Analysis', icon: '🛠️' }
+    { id: 'database', name: 'Database', icon: '🗄️' },
+    { id: 'tools', name: 'Tools', icon: '🛠️' },
+    { id: 'analytics', name: 'Analytics', icon: '📊' }
   ]
 
   return (
-    <section id="techstack" className="tech-stack-section">
+    <section id="techstack" className="tech-section">
       <div className="container">
         <div className="section-header">
-          <h2 className="section-title gradient-text">Tech Stack</h2>
-          <p className="section-subtitle">Technologies I work with and my expertise level</p>
+          <h2 className="section-title gradient-text">My Tech Stack</h2>
+          <p className="section-subtitle">A comprehensive toolkit of technologies I use to bring ideas to life</p>
         </div>
 
-        <div className="tech-categories-tabs">
-          {categories.map(category => (
-            <button
-              key={category.id}
-              className={`category-tab ${selectedCategory === category.id ? 'active' : ''}`}
-              onClick={() => setSelectedCategory(category.id)}
-            >
-              <span className="tab-icon">{category.icon}</span>
-              {category.name}
-            </button>
-          ))}
+        <div className="tech-tabs-wrapper">
+          <div className="tech-tabs glass-card">
+            {categories.map(category => (
+              <button
+                key={category.id}
+                className={`tech-tab ${selectedCategory === category.id ? 'active' : ''}`}
+                onClick={() => setSelectedCategory(category.id)}
+              >
+                <span className="tab-icon">{category.icon}</span>
+                <span className="tab-name">{category.name}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="tech-grid">
-          {techStackData[selectedCategory].map((tech, index) => (
-            <div 
-              key={tech.name} 
-              className={`tech-card glass card-3d ${activeTech === tech.name ? 'active' : ''}`}
-              onClick={() => setActiveTech(tech.name === activeTech ? null : tech.name)}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedCategory}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3 }}
+              className="tech-items-grid"
             >
-              <div className="tech-header">
-                <h3>{tech.name}</h3>
-                <span className={`tech-level ${tech.level.toLowerCase()}`}>
-                  {tech.level}
-                </span>
-              </div>
-              <p className="tech-description">{tech.description}</p>
-              
-              {activeTech === tech.name && (
-                <div className="tech-details">
-                  <div className="tech-projects">
-                    <h4>Projects:</h4>
-                    <ul>
-                      {tech.projects.map(project => (
-                        <li key={project}>{project}</li>
-                      ))}
-                    </ul>
+              {techStackData[selectedCategory].map((tech) => (
+                <div
+                  key={tech.name}
+                  className={`tech-item glass-card ${activeTech === tech.name ? 'active' : ''}`}
+                  onClick={() => setActiveTech(tech.name === activeTech ? null : tech.name)}
+                >
+                  <div className="tech-header">
+                    <h3>{tech.name}</h3>
+                    <span className={`tech-level-tag ${tech.level.toLowerCase()}`}>
+                      {tech.level}
+                    </span>
                   </div>
-                  <div className="tech-notes">
-                    <h4>Notes:</h4>
-                    <p>{tech.notes}</p>
+
+                  <p className="tech-desc">{tech.description}</p>
+
+                  <div className="tech-progress-bar">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{
+                        width: tech.level === 'Expert' ? '90%' :
+                          tech.level === 'Advanced' ? '75%' : '60%'
+                      }}
+                      className="progress-fill"
+                    ></motion.div>
                   </div>
+
+                  <AnimatePresence>
+                    {activeTech === tech.name && (
+                      <motion.div
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        className="tech-expanded-content"
+                      >
+                        <div className="tech-detail-section">
+                          <h4>Projects</h4>
+                          <div className="mini-tag-list">
+                            {tech.projects.map(p => <span key={p} className="mini-tag">{p}</span>)}
+                          </div>
+                        </div>
+                        <div className="tech-detail-section">
+                          <h4>Notes</h4>
+                          <p>{tech.notes}</p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
-              )}
-              
-              <div className="tech-progress">
-                <div 
-                  className="progress-bar" 
-                  style={{ 
-                    width: tech.level === 'Expert' ? '90%' : 
-                          tech.level === 'Advanced' ? '75%' : '60%' 
-                  }}
-                ></div>
-              </div>
-            </div>
-          ))}
+              ))}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
 
       <style jsx>{`
-        .tech-stack-section {
-          padding: 50px 0;
+        .tech-section {
         }
 
-        .tech-categories-tabs {
+        .tech-tabs-wrapper {
           display: flex;
           justify-content: center;
-          gap: 1rem;
-          margin-bottom: 3rem;
-          flex-wrap: wrap;
+          margin-bottom: 1.5rem;
         }
 
-        .category-tab {
-          padding: 1rem 2rem;
-          background: var(--glass);
-          border: 1px solid var(--glass-border);
-          border-radius: var(--radius);
-          color: var(--light);
-          cursor: pointer;
-          transition: all 0.3s ease;
+        .tech-tabs {
+          display: flex;
+          padding: 0.35rem;
+          gap: 0.35rem;
+          border-radius: 50px;
+        }
+
+        .tech-tab {
           display: flex;
           align-items: center;
-          gap: 0.5rem;
+          gap: 0.4rem;
+          padding: 0.45rem 1.1rem;
+          border: none;
+          background: transparent;
+          color: var(--text-muted);
           font-weight: 500;
-        }
-
-        .category-tab:hover,
-        .category-tab.active {
-          background: var(--primary);
-          transform: translateY(-2px);
-        }
-
-        .tech-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-          gap: 2rem;
-        }
-
-        .tech-card {
-          padding: 2rem;
+          font-size: 0.85rem;
           cursor: pointer;
-          transition: all 0.3s ease;
-          border: 1px solid transparent;
+          border-radius: 50px;
+          transition: var(--transition);
         }
 
-        .tech-card:hover {
-          border-color: var(--primary);
-          transform: translateY(-5px);
+        .tech-tab:hover {
+          color: var(--text-main);
+          background: rgba(255,255,255,0.03);
+          transform: translateY(-1px);
         }
 
-        .tech-card.active {
+        .tech-tab.active {
+          background: var(--primary);
+          color: white;
+          box-shadow: 0 4px 15px var(--primary-glow);
+        }
+
+        .tech-items-grid {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+          gap: 1.25rem;
+        }
+
+        .tech-item {
+          padding: 1.25rem;
+          cursor: pointer;
+          display: flex;
+          flex-direction: column;
+        }
+
+        .tech-item.active {
           border-color: var(--primary);
-          background: rgba(123, 97, 255, 0.1);
+          background: var(--bg-card-hover);
         }
 
         .tech-header {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          margin-bottom: 1rem;
+          margin-bottom: 0.75rem;
         }
 
         .tech-header h3 {
-          font-size: 1.5rem;
-          color: var(--light);
+          font-size: 1.15rem;
           margin: 0;
         }
 
-        .tech-level {
-          padding: 0.3rem 0.8rem;
-          border-radius: 20px;
-          font-size: 0.8rem;
-          font-weight: 600;
+        .tech-level-tag {
+          font-size: 0.65rem;
+          padding: 0.2rem 0.6rem;
+          border-radius: 50px;
+          font-weight: 700;
           text-transform: uppercase;
         }
 
-        .tech-level.expert {
-          background: rgba(76, 175, 80, 0.2);
-          color: #4caf50;
-          border: 1px solid #4caf50;
-        }
+        .tech-level-tag.expert { background: rgba(16, 185, 129, 0.1); color: #10b981; }
+        .tech-level-tag.advanced { background: rgba(59, 130, 246, 0.1); color: #3b82f6; }
+        .tech-level-tag.intermediate { background: rgba(245, 158, 11, 0.1); color: #f59e0b; }
 
-        .tech-level.advanced {
-          background: rgba(33, 150, 243, 0.2);
-          color: #2196f3;
-          border: 1px solid #2196f3;
-        }
-
-        .tech-level.intermediate {
-          background: rgba(255, 152, 0, 0.2);
-          color: #ff9800;
-          border: 1px solid #ff9800;
-        }
-
-        .tech-description {
-          opacity: 0.8;
-          margin-bottom: 1.5rem;
-          line-height: 1.6;
-        }
-
-        .tech-details {
-          margin-top: 1.5rem;
-          padding-top: 1.5rem;
-          border-top: 1px solid var(--glass-border);
-        }
-
-        .tech-projects h4,
-        .tech-notes h4 {
-          color: var(--light);
-          margin-bottom: 0.5rem;
-          font-size: 1rem;
-        }
-
-        .tech-projects ul {
-          list-style: none;
-          padding: 0;
+        .tech-desc {
+          font-size: 0.9rem;
           margin-bottom: 1rem;
+          flex-grow: 1;
         }
 
-        .tech-projects li {
-          padding: 0.3rem 0;
-          opacity: 0.8;
-          position: relative;
-          padding-left: 1rem;
-        }
-
-        .tech-projects li::before {
-          content: '▸';
-          position: absolute;
-          left: 0;
-          color: var(--primary);
-        }
-
-        .tech-notes p {
-          opacity: 0.8;
-          line-height: 1.6;
-          margin: 0;
-        }
-
-        .tech-progress {
-          width: 100%;
+        .tech-progress-bar {
           height: 6px;
-          background: var(--glass);
-          border-radius: 3px;
+          background: rgba(255,255,255,0.05);
+          border-radius: 10px;
           overflow: hidden;
+          margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+          height: 100%;
+          background: linear-gradient(90deg, var(--primary), var(--secondary));
+          border-radius: 10px;
+        }
+
+        .tech-expanded-content {
+          overflow: hidden;
+          padding-top: 1.5rem;
+          border-top: 1px solid var(--border);
           margin-top: 1rem;
         }
 
-        .progress-bar {
-          height: 100%;
-          background: linear-gradient(90deg, var(--primary), var(--secondary));
-          border-radius: 3px;
-          transition: width 1s ease-in-out;
+        .tech-detail-section {
+          margin-bottom: 1rem;
         }
 
-        @media (max-width: 768px) {
-          .tech-grid {
-            grid-template-columns: 1fr;
-          }
+        .tech-detail-section h4 {
+          font-size: 0.8rem;
+          color: var(--text-muted);
+          text-transform: uppercase;
+          margin-bottom: 0.5rem;
+        }
 
-          .tech-categories-tabs {
-            flex-direction: column;
-            align-items: center;
-          }
+        .mini-tag-list {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.4rem;
+        }
 
-          .category-tab {
-            width: 200px;
+        .mini-tag {
+          font-size: 0.75rem;
+          padding: 0.2rem 0.6rem;
+          background: rgba(255,255,255,0.05);
+          border-radius: 4px;
+          color: var(--text-muted);
+          transition: var(--transition);
+        }
+
+        .mini-tag:hover {
+          background: var(--primary-glow);
+          color: var(--primary-light);
+          transform: translateY(-1px);
+        }
+
+        @media (max-width: 968px) {
+          .tech-tabs {
+            flex-wrap: wrap;
             justify-content: center;
+            border-radius: 16px;
+          }
+          
+          .tech-tab {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
           }
         }
       `}</style>

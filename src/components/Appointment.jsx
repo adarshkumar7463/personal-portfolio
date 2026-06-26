@@ -2,8 +2,12 @@ import React, { useState, useEffect } from "react";
 import Calendar from "react-calendar";
 import "react-calendar/dist/Calendar.css";
 import emailjs from "emailjs-com";
+import { useApp } from "../contexts/AppContext";
 
 const Appointment = () => {
+  const { theme } = useApp();
+  const isDarkMode = theme === "dark";
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -16,20 +20,7 @@ const Appointment = () => {
   const [selectedDate, setSelectedDate] = useState(new Date());
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(false);
-
-  // Check for dark mode on component mount
-  useEffect(() => {
-    const darkModeMediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-    const checkDarkMode = () => {
-      setIsDarkMode(darkModeMediaQuery.matches);
-    };
-    
-    checkDarkMode();
-    darkModeMediaQuery.addEventListener('change', checkDarkMode);
-    
-    return () => darkModeMediaQuery.removeEventListener('change', checkDarkMode);
-  }, []);
+  const [formErrors, setFormErrors] = useState({});
 
   const availableTimes = [
     "09:00 AM",
@@ -62,16 +53,42 @@ const Appointment = () => {
       ...formData,
       [e.target.name]: e.target.value,
     });
+    // Clear validation error when user types
+    if (formErrors[e.target.name]) {
+      setFormErrors({
+        ...formErrors,
+        [e.target.name]: "",
+      });
+    }
+  };
+
+  const validateForm = () => {
+    const errors = {};
+    if (!formData.name.trim()) errors.name = "Name is required";
+    if (!formData.email.trim() || !formData.email.includes("@")) errors.email = "Valid email is required";
+    if (!formData.service) errors.service = "Please select a service";
+    if (!formData.message.trim()) errors.message = "Details are required";
+    return errors;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const errors = validateForm();
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      return;
+    }
+
+    if (!formData.date || !formData.time) {
+      alert("Please select a date and time slot.");
+      return;
+    }
     setIsSubmitting(true);
 
     try {
       await emailjs.send(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID_appoinment,  // From .env
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID_appoinment, // From .env
+        import.meta.env.VITE_EMAILJS_SERVICE_ID_appoinment,
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID_appoinment,
         {
           from_name: formData.name,
           from_email: formData.email,
@@ -81,7 +98,7 @@ const Appointment = () => {
           message: formData.message,
           to_email: import.meta.env.VITE_ADMIN_EMAIL || import.meta.env.VITE_CONTACT_EMAIL,
         },
-        import.meta.env.VITE_EMAILJS_API_KEY_appoinment 
+        import.meta.env.VITE_EMAILJS_API_KEY_appoinment
       );
 
       setShowSuccess(true);
@@ -93,6 +110,7 @@ const Appointment = () => {
         time: "",
         message: "",
       });
+      setFormErrors({});
 
       setTimeout(() => setShowSuccess(false), 5000);
     } catch (error) {
@@ -110,46 +128,17 @@ const Appointment = () => {
     }
   }, [showSuccess]);
 
-  // Determine colors based on mode
-  const colors = isDarkMode ? {
-    bg: "#0f172a",
-    cardBg: "#1e293b",
-    cardBorder: "#334155",
-    textPrimary: "#f1f5f9",
-    textSecondary: "#94a3b8",
-    inputBg: "#0f172a",
-    inputBorder: "#475569",
-    inputFocus: "#334155",
-    successBg: "#10b981",
-    primary: "#6366f1",
-    secondary: "#8b5cf6",
-    lightBg: "#1e293b"
-  } : {
-    bg: "#f8fafc",
-    cardBg: "#ffffff",
-    cardBorder: "#e2e8f0",
-    textPrimary: "#1e293b",
-    textSecondary: "#64748b",
-    inputBg: "#f8fafc",
-    inputBorder: "#e2e8f0",
-    inputFocus: "#ffffff",
-    successBg: "#10b981",
-    primary: "#6366f1",
-    secondary: "#8b5cf6",
-    lightBg: "#ffffff"
-  };
-
   return (
-    <section id="appointment" className="appointment-section" style={{ backgroundColor: colors.bg }}>
+    <section id="appointment" className="appointment-section">
       {showSuccess && (
-        <div className="success-popup" style={{ background: `linear-gradient(135deg, ${colors.successBg}, #059669)` }}>
+        <div className="success-popup">
           <div className="success-content">
             <div className="success-icon">✓</div>
             <div className="success-text">
               <h3>Appointment Booked!</h3>
               <p>Confirmation email sent.</p>
             </div>
-            <button 
+            <button
               className="close-btn"
               onClick={() => setShowSuccess(false)}
             >
@@ -166,215 +155,138 @@ const Appointment = () => {
           <p className="section-subtitle">Schedule a consultation</p>
         </div>
 
-        <div className="appointment-content">
-          {/* Left Side - Very Compact Info Cards */}
-          <div className="appointment-info">
-            <div className="info-card" style={{ 
-              backgroundColor: colors.cardBg,
-              borderColor: colors.cardBorder,
-              color: colors.textPrimary
-            }}>
-              <div className="info-icon">⏰</div>
-              <div className="info-content">
-                <h3 style={{ color: colors.textPrimary }}>30 Min</h3>
-                <p style={{ color: colors.textSecondary }}>Free</p>
+        <div className="appointment-wrapper">
+          {/* Main Form Wrapping Inputs and Calendar Side-by-side */}
+          <form className="appointment-form glass-card" onSubmit={handleSubmit}>
+            <div className="appointment-form-grid">
+              {/* Left Column: Form Fields */}
+              <div className="form-inputs-column">
+                <div className="form-row">
+                  <div className="form-group">
+                    <label>Name *</label>
+                    <input
+                      type="text"
+                      name="name"
+                      value={formData.name}
+                      required
+                      onChange={handleChange}
+                      placeholder="Adarsh"
+                      className={formErrors.name ? "input-error" : ""}
+                    />
+                    {formErrors.name && <span className="error-text">{formErrors.name}</span>}
+                  </div>
+
+                  <div className="form-group">
+                    <label>Email *</label>
+                    <input
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      required
+                      onChange={handleChange}
+                      placeholder="adarsh@example.com"
+                      className={formErrors.email ? "input-error" : ""}
+                    />
+                    {formErrors.email && <span className="error-text">{formErrors.email}</span>}
+                  </div>
+                </div>
+
+                <div className="form-group">
+                  <label>Service *</label>
+                  <select
+                    name="service"
+                    value={formData.service}
+                    onChange={handleChange}
+                    required
+                    className={formErrors.service ? "input-error" : ""}
+                  >
+                    <option value="">Select Service</option>
+                    {services.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                  {formErrors.service && <span className="error-text">{formErrors.service}</span>}
+                </div>
+
+                <div className="form-group">
+                  <label>Details *</label>
+                  <textarea
+                    name="message"
+                    value={formData.message}
+                    required
+                    onChange={handleChange}
+                    rows="3"
+                    placeholder="Tell me about your project..."
+                    className={formErrors.message ? "input-error" : ""}
+                  ></textarea>
+                  {formErrors.message && <span className="error-text">{formErrors.message}</span>}
+                </div>
+
+                <button type="submit" className="submit-btn" disabled={isSubmitting}>
+                  {isSubmitting ? (
+                    <>
+                      <span className="spinner"></span>
+                      Scheduling...
+                    </>
+                  ) : "Book Appointment"}
+                </button>
+              </div>
+
+              {/* Right Column: Calendar & Time Slots */}
+              <div className="scheduling-column">
+                <div className="calendar-group">
+                  <label>Select Date *</label>
+                  <div className="calendar-container">
+                    <Calendar
+                      onChange={handleDateChange}
+                      value={selectedDate}
+                      minDate={new Date()}
+                      className="custom-calendar"
+                    />
+                  </div>
+                </div>
+
+                <div className="time-group">
+                  <label>Select Time Slot *</label>
+                  <div className="time-slots">
+                    {availableTimes.map((time) => (
+                      <button
+                        key={time}
+                        type="button"
+                        className={`time-slot ${formData.time === time ? "selected" : ""}`}
+                        onClick={() => setFormData({ ...formData, time })}
+                      >
+                        {time}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
+          </form>
 
-            <div className="info-card" style={{ 
-              backgroundColor: colors.cardBg,
-              borderColor: colors.cardBorder,
-              color: colors.textPrimary
-            }}>
-              <div className="info-icon">💬</div>
-              <div className="info-content">
-                <h3 style={{ color: colors.textPrimary }}>Video</h3>
-                <p style={{ color: colors.textSecondary }}>Call</p>
-              </div>
+          {/* Compact Info Badges Row below the Form */}
+          <div className="appointment-info-row">
+            <div className="info-badge glass-card">
+              <span className="badge-icon">⏰</span> 30 Min Free Call
             </div>
-
-            <div className="info-card" style={{ 
-              backgroundColor: colors.cardBg,
-              borderColor: colors.cardBorder,
-              color: colors.textPrimary
-            }}>
-              <div className="info-icon">📋</div>
-              <div className="info-content">
-                <h3 style={{ color: colors.textPrimary }}>Plan</h3>
-                <p style={{ color: colors.textSecondary }}>After</p>
-              </div>
+            <div className="info-badge glass-card">
+              <span className="badge-icon">💬</span> Google Meet / Zoom
             </div>
-
-            <div className="info-card" style={{ 
-              backgroundColor: colors.cardBg,
-              borderColor: colors.cardBorder,
-              color: colors.textPrimary
-            }}>
-              <div className="info-icon">⚡</div>
-              <div className="info-content">
-                <h3 style={{ color: colors.textPrimary }}>Fast</h3>
-                <p style={{ color: colors.textSecondary }}>2 Hrs</p>
-              </div>
+            <div className="info-badge glass-card">
+              <span className="badge-icon">📋</span> Project Plan Included
+            </div>
+            <div className="info-badge glass-card">
+              <span className="badge-icon">⚡</span> Response in 2 Hours
             </div>
           </div>
-
-          {/* Right Side - Broad Form */}
-          <form className="appointment-form" onSubmit={handleSubmit} style={{ 
-            backgroundColor: colors.cardBg,
-            borderColor: colors.cardBorder 
-          }}>
-            <div className="form-header">
-              <h3 style={{ color: colors.textPrimary }}>Schedule Consultation</h3>
-              <p style={{ color: colors.textSecondary }}>Fill form & get confirmation</p>
-            </div>
-
-            <div className="form-row">
-              <div className="form-group">
-                <label style={{ color: colors.textSecondary }}>Name *</label>
-                <input
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  required
-                  onChange={handleChange}
-                  placeholder="John Doe"
-                  style={{
-                    backgroundColor: colors.inputBg,
-                    borderColor: colors.inputBorder,
-                    color: colors.textPrimary
-                  }}
-                />
-              </div>
-
-              <div className="form-group">
-                <label style={{ color: colors.textSecondary }}>Email *</label>
-                <input
-                  type="email"
-                  name="email"
-                  value={formData.email}
-                  required
-                  onChange={handleChange}
-                  placeholder="john@example.com"
-                  style={{
-                    backgroundColor: colors.inputBg,
-                    borderColor: colors.inputBorder,
-                    color: colors.textPrimary
-                  }}
-                />
-              </div>
-            </div>
-
-            <div className="form-group">
-              <label style={{ color: colors.textSecondary }}>Service *</label>
-              <select
-                name="service"
-                value={formData.service}
-                onChange={handleChange}
-                required
-                style={{
-                  backgroundColor: colors.inputBg,
-                  borderColor: colors.inputBorder,
-                  color: colors.textPrimary
-                }}
-              >
-                <option value="">Select Service</option>
-                {services.map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))}
-              </select>
-            </div>
-
-            {/* Horizontal Date & Time Section */}
-            <div className="datetime-section">
-              <div className="calendar-column">
-                <label style={{ color: colors.textSecondary }}>Date *</label>
-                <div className="calendar-container" style={{ 
-                  backgroundColor: colors.inputBg,
-                  borderColor: colors.inputBorder 
-                }}>
-                  <Calendar
-                    onChange={handleDateChange}
-                    value={selectedDate}
-                    minDate={new Date()}
-                    className={`custom-calendar ${isDarkMode ? 'dark-calendar' : ''}`}
-                  />
-                </div>
-              </div>
-
-              <div className="time-column">
-                <label style={{ color: colors.textSecondary }}>Time *</label>
-                <div className="time-slots">
-                  {availableTimes.map((time) => (
-                    <button
-                      key={time}
-                      type="button"
-                      className={`time-slot ${
-                        formData.time === time ? "selected" : ""
-                      }`}
-                      onClick={() =>
-                        setFormData({
-                          ...formData,
-                          time,
-                        })
-                      }
-                      style={{
-                        backgroundColor: formData.time === time 
-                          ? colors.primary 
-                          : colors.inputBg,
-                        borderColor: formData.time === time 
-                          ? colors.primary 
-                          : colors.inputBorder,
-                        color: formData.time === time 
-                          ? '#ffffff' 
-                          : colors.textPrimary
-                      }}
-                    >
-                      {time}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="form-group">
-              <label style={{ color: colors.textSecondary }}>Details *</label>
-              <textarea
-                name="message"
-                value={formData.message}
-                required
-                onChange={handleChange}
-                rows="2"
-                placeholder="Project details..."
-                style={{
-                  backgroundColor: colors.inputBg,
-                  borderColor: colors.inputBorder,
-                  color: colors.textPrimary
-                }}
-              ></textarea>
-            </div>
-
-            <button className="submit-btn" disabled={isSubmitting} style={{
-              background: `linear-gradient(135deg, ${colors.primary}, ${colors.secondary})`
-            }}>
-              {isSubmitting ? (
-                <>
-                  <span className="spinner"></span>
-                  Scheduling...
-                </>
-              ) : "Book Appointment"}
-            </button>
-          </form>
         </div>
       </div>
 
       <style jsx>{`
         .appointment-section {
-          padding: 30px 0;
-          min-height: 85vh;
-          display: flex;
-          align-items: center;
-          position: relative;
-          transition: background-color 0.3s ease;
+          background: var(--bg-main);
+          transition: var(--transition);
         }
 
         /* Success Popup */
@@ -385,6 +297,7 @@ const Appointment = () => {
           transform: translateX(-50%);
           width: 90%;
           max-width: 380px;
+          background: linear-gradient(135deg, #10b981, #059669);
           color: white;
           border-radius: 10px;
           padding: 0;
@@ -483,252 +396,150 @@ const Appointment = () => {
           to { transform: translateX(0); }
         }
 
-        /* Layout - Very Compact Sidebar, Broad Form */
-        .appointment-content {
-          display: grid;
-          grid-template-columns: 280px 1fr; /* Fixed narrow sidebar, broad form */
-          gap: 1.5rem;
-          align-items: start;
-        }
-
-        /* Left Side - Very Compact Cards */
-        .appointment-info {
-          display: grid;
-          grid-template-columns: 1fr;
-          gap: 0.5rem;
+        /* Layout - Wrapper & Form */
+        .appointment-wrapper {
+          max-width: 950px;
+          margin: 0 auto;
           width: 100%;
         }
 
-        .info-card {
-          padding: 0.7rem;
-          display: flex;
-          align-items: center;
-          gap: 0.6rem;
-          transition: all 0.2s ease;
-          border-radius: 8px;
-          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-          min-height: 60px;
-          width: 100%;
-        }
-
-        .info-card:hover {
-          transform: translateY(-1px);
-          box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
-        }
-
-        .info-icon {
-          font-size: 1rem;
-          width: 32px;
-          height: 32px;
-          background: linear-gradient(135deg, #6366f1, #8b5cf6);
-          border-radius: 6px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: white;
-          flex-shrink: 0;
-        }
-
-        .info-card:nth-child(2) .info-icon {
-          background: linear-gradient(135deg, #10b981, #34d399);
-        }
-
-        .info-card:nth-child(3) .info-icon {
-          background: linear-gradient(135deg, #f59e0b, #fbbf24);
-        }
-
-        .info-card:nth-child(4) .info-icon {
-          background: linear-gradient(135deg, #ec4899, #f472b6);
-        }
-
-        .info-content h3 {
-          font-size: 0.8rem;
-          margin-bottom: 0.1rem;
-          font-weight: 600;
-          line-height: 1;
-        }
-
-        .info-content p {
-          margin: 0;
-          font-size: 0.7rem;
-          line-height: 1.1;
-          opacity: 0.8;
-        }
-
-        /* Right Side - Broad Form */
         .appointment-form {
           padding: 1.5rem;
           border-radius: 12px;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
           width: 100%;
+          margin-bottom: 1.5rem;
         }
 
-        .form-header {
-          text-align: center;
-          margin-bottom: 1.25rem;
+        /* Grid layout for left form and right calendar */
+        .appointment-form-grid {
+          display: grid;
+          grid-template-columns: 1fr 1.15fr;
+          gap: 2rem;
+          align-items: start;
         }
 
-        .form-header h3 {
-          font-size: 1.4rem;
-          margin-bottom: 0.25rem;
-          font-weight: 600;
+        .form-inputs-column {
+          display: flex;
+          flex-direction: column;
+          gap: 0.5rem;
         }
 
-        .form-header p {
-          margin: 0;
-          font-size: 0.85rem;
+        .scheduling-column {
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
         }
 
         .form-row {
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 1rem;
-          margin-bottom: 1rem;
+          margin-bottom: 0.25rem;
         }
 
         .form-group {
-          margin-bottom: 1rem;
+          margin-bottom: 0.65rem;
+          display: flex;
+          flex-direction: column;
         }
 
-        .form-group label {
+        .form-group label,
+        .calendar-group label,
+        .time-group label {
           display: block;
-          margin-bottom: 0.35rem;
+          margin-bottom: 0.4rem;
           font-weight: 600;
           font-size: 0.75rem;
           text-transform: uppercase;
           letter-spacing: 0.5px;
+          color: var(--text-muted);
         }
 
         .form-group input,
         .form-group select,
         .form-group textarea {
           width: 100%;
-          padding: 0.65rem 0.85rem;
+          background: var(--bg-main) !important;
+          border: 1.5px solid var(--border);
+          color: var(--text-main) !important;
+          padding: 0.6rem 0.8rem;
           border-radius: 8px;
           font-size: 0.85rem;
-          transition: all 0.2s ease;
+          transition: var(--transition);
           font-family: inherit;
-          border: 1.5px solid;
+        }
+
+        .form-group select option {
+          background: var(--bg-main) !important;
+          color: var(--text-main) !important;
         }
 
         .form-group input:focus,
         .form-group select:focus,
         .form-group textarea:focus {
           outline: none;
-          border-color: #6366f1;
-          box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+          border-color: var(--primary);
+          background: rgba(99, 102, 241, 0.04);
+          box-shadow: 0 0 0 3px var(--primary-glow);
         }
 
         .form-group textarea {
           resize: vertical;
-          min-height: 70px;
-          max-height: 100px;
+          min-height: 80px;
+          max-height: 120px;
         }
 
-        /* Horizontal Date & Time Section */
-        .datetime-section {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 1.25rem;
-          margin-bottom: 1rem;
-          align-items: start;
+        .input-error {
+          border-color: #ef4444 !important;
         }
 
-        .calendar-column,
-        .time-column {
-          display: flex;
-          flex-direction: column;
-        }
-
-        .calendar-column label,
-        .time-column label {
+        .error-text {
+          color: #ef4444;
+          font-size: 0.7rem;
+          margin-top: 0.25rem;
           display: block;
-          margin-bottom: 0.5rem;
-          font-weight: 600;
-          font-size: 0.75rem;
-          text-transform: uppercase;
-          letter-spacing: 0.5px;
         }
 
+        /* Calendar Container wrapper */
         .calendar-container {
           border-radius: 10px;
-          padding: 0.75rem;
-          height: 100%;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border: 1.5px solid;
+          padding: 0.5rem;
+          background: var(--bg-main);
+          border: 1.5px solid var(--border);
+          width: 100%;
         }
 
-        /* Calendar Styling */
-        :global(.custom-calendar) {
-          width: 100% !important;
-          border: none !important;
-          background: transparent !important;
-          font-family: inherit !important;
-          font-size: 0.85rem !important;
-        }
-
-        :global(.custom-calendar .react-calendar__tile) {
-          padding: 0.5em 0.3em !important;
-          font-size: 0.8rem !important;
-          min-height: 36px !important;
-          border-radius: 6px !important;
-          transition: all 0.2s !important;
-        }
-
-        :global(.custom-calendar .react-calendar__tile:hover) {
-          background: rgba(99, 102, 241, 0.1) !important;
-        }
-
-        :global(.custom-calendar .react-calendar__tile--active) {
-          background: #6366f1 !important;
-          color: white !important;
-        }
-
-        :global(.dark-calendar) {
-          color: #f1f5f9 !important;
-        }
-
-        :global(.dark-calendar .react-calendar__tile) {
-          color: #cbd5e1 !important;
-        }
-
-        :global(.dark-calendar .react-calendar__tile:hover) {
-          background: rgba(99, 102, 241, 0.2) !important;
-        }
-
-        :global(.dark-calendar .react-calendar__tile--active) {
-          background: #6366f1 !important;
-          color: white !important;
-        }
-
-        /* Time Slots */
+        /* Time Slots Grid */
         .time-slots {
           display: grid;
-          grid-template-columns: 1fr;
-          gap: 0.5rem;
-          height: 100%;
+          grid-template-columns: repeat(3, 1fr);
+          gap: 0.4rem;
         }
 
         .time-slot {
-          padding: 0.7rem 0.5rem;
+          padding: 0.5rem 0.35rem;
           border-radius: 6px;
           cursor: pointer;
-          transition: all 0.2s ease;
-          font-size: 0.8rem;
+          transition: var(--transition);
+          font-size: 0.78rem;
           font-weight: 500;
           text-align: center;
-          border: 1.5px solid;
+          background: var(--bg-main);
+          border: 1.5px solid var(--border);
+          color: var(--text-main);
         }
 
         .time-slot:hover {
+          background: var(--bg-card-hover);
+          border-color: var(--border-hover);
           transform: translateY(-1px);
-          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
 
         .time-slot.selected {
-          box-shadow: 0 2px 6px rgba(99, 102, 241, 0.3);
+          background: var(--primary);
+          border-color: var(--primary);
+          color: white;
+          box-shadow: 0 4px 12px var(--primary-glow);
         }
 
         /* Submit Button */
@@ -739,15 +550,16 @@ const Appointment = () => {
           color: white;
           font-weight: 600;
           font-size: 0.9rem;
-          padding: 0.75rem 1.25rem;
+          padding: 0.7rem 1.2rem;
           cursor: pointer;
           transition: all 0.2s ease;
-          margin-top: 0.5rem;
+          background: linear-gradient(135deg, var(--primary), var(--secondary));
+          margin-top: 0.25rem;
         }
 
         .submit-btn:hover:not(:disabled) {
           transform: translateY(-1px);
-          box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+          box-shadow: 0 4px 12px var(--primary-glow);
         }
 
         .submit-btn:disabled {
@@ -771,113 +583,65 @@ const Appointment = () => {
           to { transform: rotate(360deg); }
         }
 
-        .gradient-text {
-          background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
+        /* Info badges row directly below form */
+        .appointment-info-row {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: 1.25rem;
+          margin-top: 1rem;
+          flex-wrap: wrap;
+          width: 100%;
+        }
+
+        .info-badge {
+          display: flex;
+          align-items: center;
+          gap: 0.4rem;
+          padding: 0.4rem 0.8rem;
+          border-radius: 30px;
+          font-size: 0.75rem;
+          font-weight: 500;
+          color: var(--text-muted);
+        }
+
+        .badge-icon {
+          font-size: 0.85rem;
         }
 
         /* Responsive */
-        @media (max-width: 1024px) {
-          .appointment-content {
-            grid-template-columns: 240px 1fr;
+        @media (max-width: 968px) {
+          .appointment-form-grid {
+            gap: 1.5rem;
           }
-          
-          .datetime-section {
-            grid-template-columns: 1fr 1fr;
+          .appointment-info-row {
+            gap: 0.75rem;
           }
         }
 
         @media (max-width: 768px) {
-          .appointment-content {
+          .appointment-form-grid {
             grid-template-columns: 1fr;
             gap: 1.25rem;
           }
-          
-          .appointment-info {
-            grid-template-columns: repeat(4, 1fr);
-            gap: 0.5rem;
-          }
-          
-          .info-card {
-            flex-direction: column;
-            text-align: center;
-            padding: 0.6rem;
-            min-height: 70px;
-          }
-          
-          .info-icon {
-            margin-bottom: 0.3rem;
-          }
-          
-          .appointment-section {
-            padding: 25px 0;
-            min-height: auto;
-          }
-          
-          .success-popup {
-            width: 95%;
-            top: 10px;
-            max-width: 320px;
-          }
-          
-          .form-row {
-            grid-template-columns: 1fr;
-            gap: 0;
-          }
-          
-          .datetime-section {
-            grid-template-columns: 1fr;
-            gap: 1rem;
-          }
-          
-          .time-slots {
-            grid-template-columns: repeat(3, 1fr);
-          }
-        }
-
-        @media (max-width: 640px) {
-          .appointment-info {
-            grid-template-columns: repeat(2, 1fr);
-            gap: 0.5rem;
-          }
-          
-          .time-slots {
-            grid-template-columns: repeat(2, 1fr);
+          .appointment-form {
+            padding: 1.25rem;
           }
         }
 
         @media (max-width: 480px) {
-          .appointment-info {
+          .form-row {
             grid-template-columns: 1fr;
+            gap: 0;
           }
-          
-          .appointment-form {
-            padding: 1.25rem;
-          }
-          
-          .form-header h3 {
-            font-size: 1.2rem;
-          }
-          
-          .datetime-section {
-            gap: 1rem;
-          }
-          
           .time-slots {
-            grid-template-columns: 1fr;
+            grid-template-columns: repeat(2, 1fr);
           }
-          
-          .time-slot {
-            padding: 0.6rem;
-            font-size: 0.75rem;
-          }
-          
-          .info-card {
-            flex-direction: row;
-            text-align: left;
-            min-height: 60px;
+          .appointment-info-row {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.4rem;
+            padding-left: 0.5rem;
           }
         }
       `}</style>

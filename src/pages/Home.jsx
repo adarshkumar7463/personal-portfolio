@@ -7,12 +7,10 @@ import Projects from '../components/Projects'
 import Achievements from '../components/Achievements'
 import Appointment from '../components/Appointment'
 import Contact from '../components/Contact'
-import ParticleBackground from '../components/ParticleBackground'
 
 const Home = () => {
   return (
     <div className="home-page">
-      <ParticleBackground />
       <Hero />
       <About />
       <TechStack />

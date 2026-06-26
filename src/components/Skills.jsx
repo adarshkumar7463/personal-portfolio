@@ -1,20 +1,28 @@
 import React from 'react'
+import { motion } from 'framer-motion'
 
 const Skills = () => {
   const skills = [
-    { name: 'React/Next.js', level: 95, category: 'Frontend' },
-    { name: 'JavaScript/TypeScript', level: 90, category: 'Frontend' },
-    { name: 'Node.js/Express', level: 85, category: 'Backend' },
-    { name: 'MongoDB/PostgreSQL', level: 80, category: 'Backend' },
-    { name: 'CSS/SCSS/Tailwind', level: 92, category: 'Frontend' },
-    { name: 'Python/Django', level: 75, category: 'Backend' },
-    { name: 'AWS/Deployment', level: 70, category: 'DevOps' },
-    { name: 'Git/GitHub', level: 88, category: 'Tools' },
+    { name: 'React / Next.js', level: 95, category: 'Frontend' },
+    { name: 'JavaScript / TypeScript', level: 90, category: 'Frontend' },
+    { name: 'CSS / SCSS / Tailwind', level: 92, category: 'Frontend' },
+    { name: 'Node.js / Express', level: 85, category: 'Backend' },
+    { name: 'Python / Django', level: 75, category: 'Backend' },
+    { name: 'MongoDB / PostgreSQL', level: 80, category: 'Backend' },
+    { name: 'AWS / Deployment', level: 70, category: 'DevOps' },
+    { name: 'Git / GitHub', level: 88, category: 'DevOps' },
     { name: 'Docker', level: 65, category: 'DevOps' },
     { name: 'UI/UX Design', level: 78, category: 'Design' }
   ]
 
-  const categories = [...new Set(skills.map(skill => skill.category))]
+  const categories = [...new Set(skills.map(s => s.category))]
+
+  const categoryColors = {
+    Frontend: { from: '#6366f1', to: '#818cf8' },
+    Backend: { from: '#10b981', to: '#34d399' },
+    DevOps: { from: '#f59e0b', to: '#fbbf24' },
+    Design: { from: '#ec4899', to: '#f472b6' }
+  }
 
   return (
     <section id="skills" className="skills-section">
@@ -24,177 +32,113 @@ const Skills = () => {
           <p className="section-subtitle">My technical proficiency across different domains</p>
         </div>
 
-        <div className="skills-container">
-          {categories.map(category => (
-            <div key={category} className="skill-category glass card-3d">
-              <h3 className="category-title">{category}</h3>
-              <div className="skills-grid">
-                {skills
-                  .filter(skill => skill.category === category)
-                  .map(skill => (
-                    <div key={skill.name} className="skill-item">
-                      <div className="skill-info">
+        <div className="skills-layout">
+          {categories.map((category) => {
+            const colors = categoryColors[category] || { from: '#6366f1', to: '#818cf8' }
+            const catSkills = skills.filter(s => s.category === category)
+            return (
+              <div key={category} className="skill-group glass-card">
+                <h3 className="group-title" style={{ color: colors.from }}>{category}</h3>
+                <div className="skill-list">
+                  {catSkills.map((skill) => (
+                    <div key={skill.name} className="skill-row">
+                      <div className="skill-label">
                         <span className="skill-name">{skill.name}</span>
-                        <span className="skill-percent">{skill.level}%</span>
+                        <span className="skill-pct" style={{ color: colors.from }}>{skill.level}%</span>
                       </div>
-                      <div className="skill-bar">
-                        <div 
-                          className="skill-progress" 
-                          style={{ width: `${skill.level}%` }}
-                          data-level={skill.level}
-                        ></div>
+                      <div className="skill-track">
+                        <motion.div
+                          className="skill-fill"
+                          style={{ background: `linear-gradient(90deg, ${colors.from}, ${colors.to})` }}
+                          initial={{ width: 0 }}
+                          whileInView={{ width: `${skill.level}%` }}
+                          viewport={{ once: true }}
+                          transition={{ duration: 1, ease: 'easeOut' }}
+                        />
                       </div>
                     </div>
-                  ))
-                }
+                  ))}
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
 
       <style jsx>{`
         .skills-section {
-          padding: 50px 0;
+        }
+        @media (max-width: 968px) {
+          .skills-section {
+            display: none !important;
+          }
         }
 
-        .skills-container {
-          display: flex;
-          flex-direction: column;
-          gap: 1.5rem;
+        .skills-layout {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+          gap: 1.25rem;
         }
 
-        .skill-category {
-          padding: 1.25rem;
-          transition: all 0.3s ease;
+        .skill-group {
+          padding: 1.25rem 1.75rem;
         }
 
-        .category-title {
-          font-size: 1.25rem;
-          color: var(--light);
+        .group-title {
+          font-size: 0.9rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
           margin-bottom: 1rem;
           padding-bottom: 0.5rem;
-          border-bottom: 2px solid var(--primary);
-          display: inline-block;
+          border-bottom: 1px solid var(--border);
         }
 
-        .skills-grid {
-          display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-          gap: 1rem;
+        .skill-list {
+          display: flex;
+          flex-direction: column;
+          gap: 0.95rem;
         }
 
-        .skill-item {
-          padding: 0.75rem;
-          transition: all 0.3s ease;
-        }
+        .skill-row {}
 
-        .skill-item:hover {
-          transform: translateY(-2px);
-        }
-
-        .skill-info {
+        .skill-label {
           display: flex;
           justify-content: space-between;
           align-items: center;
-          margin-bottom: 0.5rem;
+          margin-bottom: 0.35rem;
         }
 
         .skill-name {
-          font-weight: 500;
-          color: var(--light);
           font-size: 0.9rem;
+          color: var(--text-muted);
+          font-weight: 500;
         }
 
-        .skill-percent {
-          font-weight: 600;
-          font-size: 0.85rem;
-          background: linear-gradient(135deg, var(--primary), var(--secondary));
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
+        .skill-pct {
+          font-size: 0.8rem;
+          font-weight: 700;
         }
 
-        .skill-bar {
-          width: 100%;
+        .skill-track {
           height: 6px;
-          background: rgba(255, 255, 255, 0.1);
-          border-radius: 3px;
+          background: var(--border);
+          border-radius: 10px;
           overflow: hidden;
         }
 
-        .skill-progress {
+        .skill-fill {
           height: 100%;
-          background: linear-gradient(90deg, var(--primary), var(--secondary));
-          border-radius: 3px;
-          transition: width 1s ease-in-out;
-          position: relative;
+          border-radius: 10px;
         }
 
-        .skill-progress::after {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
-          animation: shimmer 2s infinite;
-        }
-
-        @keyframes shimmer {
-          0% { transform: translateX(-100%); }
-          100% { transform: translateX(100%); }
-        }
-
-        /* Make cards more compact on smaller screens */
         @media (max-width: 768px) {
-          .skills-container {
-            gap: 1rem;
-          }
-
-          .skill-category {
-            padding: 1rem;
-          }
-
-          .skills-grid {
+          .skills-layout {
             grid-template-columns: 1fr;
-            gap: 0.75rem;
           }
 
-          .skill-item {
-            padding: 0.5rem;
-          }
-
-          .category-title {
-            font-size: 1.1rem;
-            margin-bottom: 0.75rem;
-          }
-
-          .skill-name {
-            font-size: 0.85rem;
-          }
-
-          .skill-percent {
-            font-size: 0.8rem;
-          }
-
-          .skill-bar {
-            height: 4px;
-          }
-        }
-
-        @media (max-width: 480px) {
-          .skill-category {
-            padding: 0.75rem;
-          }
-
-          .skill-item {
-            padding: 0.5rem 0.4rem;
-          }
-
-          .category-title {
-            font-size: 1rem;
-            margin-bottom: 0.5rem;
+          .skill-group {
+            padding: 1.25rem 1.5rem;
           }
         }
       `}</style>

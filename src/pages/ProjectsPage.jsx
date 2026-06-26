@@ -8,79 +8,53 @@ const ProjectsPage = () => {
   const projects = [
     {
       id: 1,
-      title: "E-Commerce Platform",
-      description: "Full-stack e-commerce solution with React, Node.js, and MongoDB.",
+      title: "Farm-Flow",
+      description: "A full-stack e-commerce solution for Vendors and consumers to buy and sell their produce with real-time inventory and payment processing.",
       image: "/api/placeholder/600/400",
-      technologies: ["React", "Node.js", "MongoDB", "Stripe", "Express", "Redux"],
-      liveUrl: "#",
-      githubUrl: "#",
-      features: ["Real-time inventory", "Secure payments", "Admin dashboard", "User auth"],
+      technologies: ["React", "Node.js", "MongoDB", "Cloudinary", "Bcrypt", "JWT", "Razorpay", "Google Auth", "Express", "Redux"],
+      liveUrl: "https://farmflow.slogsolutions.com/",
+      githubUrl: "https://github.com/adarshkumar7463/farm-flow",
+      features: ["Real-time inventory management", "Secure payment processing", "Admin dashboard", "User authentication", "Order tracking"],
       status: "Completed",
-      category: "fullstack",
-      year: "2023"
-    },
-    {
-      id: 2,
-      title: "Task Management App",
-      description: "Collaborative task management with real-time updates and drag-and-drop.",
-      image: "/api/placeholder/600/400",
-      technologies: ["Vue.js", "Firebase", "SCSS", "PWA", "WebSockets"],
-      liveUrl: "#",
-      githubUrl: "#",
-      features: ["Real-time collab", "Drag & drop", "Team management", "Notifications"],
-      status: "Live",
-      category: "frontend",
-      year: "2023"
-    },
-    {
-      id: 3,
-      title: "Weather Dashboard",
-      description: "Weather dashboard with interactive maps and detailed forecasts.",
-      image: "/api/placeholder/600/400",
-      technologies: ["React", "D3.js", "API", "Chart.js", "Geolocation"],
-      liveUrl: "#",
-      githubUrl: "#",
-      features: ["Interactive maps", "7-day forecast", "Location tracking", "Alerts"],
-      status: "Completed",
-      category: "frontend",
-      year: "2023"
-    },
-    {
-      id: 4,
-      title: "Social Media Analytics",
-      description: "Analytics platform with AI-powered insights and automated reporting.",
-      image: "/api/placeholder/600/400",
-      technologies: ["Next.js", "Python", "PostgreSQL", "Redis", "ML", "Docker"],
-      liveUrl: "#",
-      githubUrl: "#",
-      features: ["AI insights", "Auto reporting", "Multi-platform", "Real-time data"],
-      status: "In Progress",
       category: "fullstack",
       year: "2024"
     },
     {
-      id: 5,
-      title: "Mobile Fitness App",
-      description: "Cross-platform fitness app with workout tracking and nutrition planning.",
+      id: 2,
+      title: "Evaluation-System",
+      description: "A Centralized system for agniveers evaluations and selection process with real-time updates, drag-and-drop functionality, and team collaboration features.",
       image: "/api/placeholder/600/400",
-      technologies: ["React Native", "Firebase", "Redux", "Chart.js", "Push"],
+      technologies: ["Django", "SQLite3", "Django Rest Framework", "Bootstrap"],
       liveUrl: "#",
-      githubUrl: "#",
-      features: ["Workout tracking", "Nutrition planning", "Progress analytics", "Social"],
-      status: "Completed",
-      category: "mobile",
+      githubUrl: "https://github.com/adarshkumar7463/army-evaluation-portal",
+      features: ["Role Based Access Control", "Offline-support", "Real-time-updates", "Agniveer Evaluation", "Team Management", "User Authentication", "File Download", "Generate reports in PDF, DOCX, XLSX"],
+      status: "Live",
+      category: "backend",
       year: "2023"
     },
     {
-      id: 6,
-      title: "API Management System",
-      description: "Enterprise API management with rate limiting, analytics, and portal.",
+      id: 3,
+      title: "LLM-Vanguard-AI",
+      description: "A cutting-edge AI-powered application that leverages large language models to provide intelligent and automated assessments for various use cases.",
       image: "/api/placeholder/600/400",
-      technologies: ["Node.js", "Express", "Redis", "MongoDB", "Docker"],
+      technologies: ["React", "Node.js", "Express", "Ollama", "RAG", "Llama 3", "Chroma DB", "Vector DB", "PDF Generation"],
       liveUrl: "#",
-      githubUrl: "#",
-      features: ["Rate limiting", "API analytics", "Dev portal", "Monitoring"],
-      status: "Live",
+      githubUrl: "https://github.com/Slog-Solutions/lms-vanguard-ai",
+      features: ["Offline-support", "RAG", "AI-powered assessments", "Language Translation", "Documents summarization", "Generate reports in PDF, DOCX, XLSX"],
+      status: "Completed",
+      category: "fullstack",
+      year: "2024"
+    },
+    {
+      id: 4,
+      title: "QR-Pass-gen",
+      description: "A website for generating QR pass for visitors and have an admin side to manage the visitors and the passes.",
+      image: "/api/placeholder/600/400",
+      technologies: ["Django", "Bootstrap"],
+      liveUrl: "https://pass-manager-56o0.onrender.com/admin-panel/",
+      githubUrl: "https://github.com/Slog-Solutions/QR-Pass-Manager",
+      features: ["QR Code Generation", "Pass Management", "Visitor Tracking", "User Authentication", "Passes Validation"],
+      status: "Completed",
       category: "backend",
       year: "2023"
     }
@@ -157,10 +131,10 @@ const ProjectsPage = () => {
                     </div>
                     <div className="project-overlay">
                       <div className="project-links">
-                        <a href={project.liveUrl} className="project-link live">
+                        <a href={project.liveUrl} className="project-link live" target="_blank" rel="noopener noreferrer">
                           <span>Live Demo</span>
                         </a>
-                        <a href={project.githubUrl} className="project-link github">
+                        <a href={project.githubUrl} className="project-link github" target="_blank" rel="noopener noreferrer">
                           <span>GitHub</span>
                         </a>
                       </div>
@@ -207,10 +181,10 @@ const ProjectsPage = () => {
                   </div>
 
                   <div className="project-actions">
-                    <a href={project.liveUrl} className="btn-glow">
+                    <a href={project.liveUrl} className="btn-glow" target="_blank" rel="noopener noreferrer">
                       View Live
                     </a>
-                    <a href={project.githubUrl} className="btn-outline">
+                    <a href={project.githubUrl} className="btn-outline" target="_blank" rel="noopener noreferrer">
                       Source Code
                     </a>
                   </div>
@@ -256,10 +230,10 @@ const ProjectsPage = () => {
                   )}
                 </div>
                 <div className="grid-card-actions">
-                  <a href={project.liveUrl} className="btn-glow small">
+                  <a href={project.liveUrl} className="btn-glow small" target="_blank" rel="noopener noreferrer">
                     Demo
                   </a>
-                  <a href={project.githubUrl} className="btn-outline small">
+                  <a href={project.githubUrl} className="btn-outline small" target="_blank" rel="noopener noreferrer">
                     Code
                   </a>
                 </div>
@@ -287,32 +261,32 @@ const ProjectsPage = () => {
 
         .page-header {
           text-align: center;
-          margin-bottom: 2.5rem;
+          margin-bottom: 2rem;
         }
 
         .page-title {
-          font-size: 2.5rem;
+          font-size: 2rem;
           font-weight: 700;
-          margin-bottom: 0.75rem;
+          margin-bottom: 0.5rem;
         }
 
         .page-subtitle {
-          font-size: 1rem;
+          font-size: 0.85rem;
           opacity: 0.8;
-          max-width: 500px;
+          max-width: 440px;
           margin: 0 auto;
         }
 
         .projects-filters {
           display: flex;
           justify-content: center;
-          gap: 0.75rem;
-          margin-bottom: 2rem;
+          gap: 0.6rem;
+          margin-bottom: 1.5rem;
           flex-wrap: wrap;
         }
 
         .filter-btn {
-          padding: 0.7rem 1.5rem;
+          padding: 0.45rem 1rem;
           background: var(--glass);
           border: 1px solid var(--glass-border);
           border-radius: 40px;
@@ -321,9 +295,9 @@ const ProjectsPage = () => {
           transition: all 0.3s ease;
           display: flex;
           align-items: center;
-          gap: 0.4rem;
+          gap: 0.3rem;
           font-weight: 500;
-          font-size: 0.9rem;
+          font-size: 0.78rem;
         }
 
         .filter-btn:hover,
@@ -334,9 +308,9 @@ const ProjectsPage = () => {
 
         .project-count {
           background: rgba(255, 255, 255, 0.2);
-          padding: 0.15rem 0.5rem;
+          padding: 0.1rem 0.4rem;
           border-radius: 12px;
-          font-size: 0.75rem;
+          font-size: 0.68rem;
         }
 
         .projects-carousel {
@@ -528,20 +502,20 @@ const ProjectsPage = () => {
         }
 
         .project-content {
-          padding: 1rem 0;
+          padding: 0.8rem 0;
         }
 
         .project-header {
           display: flex;
           justify-content: space-between;
           align-items: flex-start;
-          margin-bottom: 1.25rem;
+          margin-bottom: 1rem;
         }
 
         .project-title {
-          font-size: 1.8rem;
+          font-size: 1.25rem;
           font-weight: 700;
-          margin-bottom: 0.75rem;
+          margin-bottom: 0.5rem;
           color: var(--light);
           flex: 1;
         }
@@ -549,24 +523,24 @@ const ProjectsPage = () => {
         .project-nav-mobile {
           display: none;
           align-items: center;
-          gap: 0.8rem;
+          gap: 0.6rem;
         }
 
         .project-counter {
-          font-size: 0.8rem;
+          font-size: 0.75rem;
           opacity: 0.8;
         }
 
         .nav-btn {
-          width: 36px;
-          height: 36px;
+          width: 32px;
+          height: 32px;
           background: var(--glass);
           border: 1px solid var(--glass-border);
           border-radius: 50%;
           color: var(--light);
           cursor: pointer;
           transition: all 0.3s ease;
-          font-size: 1rem;
+          font-size: 0.9rem;
         }
 
         .nav-btn:hover {
@@ -574,22 +548,22 @@ const ProjectsPage = () => {
         }
 
         .project-description {
-          font-size: 0.95rem;
-          line-height: 1.6;
+          font-size: 0.85rem;
+          line-height: 1.55;
           opacity: 0.9;
-          margin-bottom: 1.5rem;
+          margin-bottom: 1.25rem;
         }
 
         .project-features,
         .project-technologies {
-          margin-bottom: 1.5rem;
+          margin-bottom: 1.25rem;
         }
 
         .project-features h4,
         .project-technologies h4 {
           color: var(--light);
-          margin-bottom: 0.75rem;
-          font-size: 1rem;
+          margin-bottom: 0.5rem;
+          font-size: 0.88rem;
           font-weight: 600;
         }
 
@@ -597,16 +571,16 @@ const ProjectsPage = () => {
         .tech-tags {
           display: flex;
           flex-wrap: wrap;
-          gap: 0.6rem;
+          gap: 0.45rem;
         }
 
         .feature-tag,
         .tech-tag {
-          padding: 0.4rem 0.8rem;
+          padding: 0.3rem 0.65rem;
           background: var(--glass);
           border: 1px solid var(--glass-border);
           border-radius: 15px;
-          font-size: 0.8rem;
+          font-size: 0.75rem;
           transition: all 0.3s ease;
         }
 
@@ -618,12 +592,12 @@ const ProjectsPage = () => {
 
         .project-actions {
           display: flex;
-          gap: 0.8rem;
-          margin-top: 1.5rem;
+          gap: 0.6rem;
+          margin-top: 1.25rem;
         }
 
         .btn-outline {
-          padding: 0.7rem 1.5rem;
+          padding: 0.55rem 1.15rem;
           border: 2px solid var(--primary);
           border-radius: 40px;
           color: var(--light);
@@ -631,7 +605,7 @@ const ProjectsPage = () => {
           font-weight: 600;
           transition: all 0.3s ease;
           background: transparent;
-          font-size: 0.9rem;
+          font-size: 0.82rem;
         }
 
         .btn-outline:hover {
@@ -641,8 +615,8 @@ const ProjectsPage = () => {
 
         .btn-glow.small,
         .btn-outline.small {
-          padding: 0.5rem 1rem;
-          font-size: 0.8rem;
+          padding: 0.42rem 0.85rem;
+          font-size: 0.74rem;
         }
 
         .project-indicators {
@@ -688,8 +662,8 @@ const ProjectsPage = () => {
 
         .grid-title {
           text-align: center;
-          font-size: 2rem;
-          margin-bottom: 2rem;
+          font-size: 1.4rem;
+          margin-bottom: 1.5rem;
           color: var(--light);
         }
 
@@ -701,7 +675,7 @@ const ProjectsPage = () => {
         }
 
         .project-grid-card {
-          padding: 1.5rem;
+          padding: 1.25rem;
           transition: all 0.3s ease;
           border: 1px solid transparent;
           border-radius: 12px;
@@ -797,8 +771,8 @@ const ProjectsPage = () => {
         }
 
         .projects-cta {
-          margin-top: 3rem;
-          padding: 2.5rem;
+          margin-top: 2rem;
+          padding: 2rem;
           text-align: center;
           position: relative;
           overflow: hidden;
@@ -806,13 +780,13 @@ const ProjectsPage = () => {
         }
 
         .cta-content h2 {
-          font-size: 1.8rem;
+          font-size: 1.5rem;
           margin-bottom: 0.75rem;
           color: var(--light);
         }
 
         .cta-content p {
-          font-size: 0.95rem;
+          font-size: 0.85rem;
           opacity: 0.8;
           margin-bottom: 1.5rem;
           max-width: 500px;
@@ -856,6 +830,11 @@ const ProjectsPage = () => {
 
           .projects-grid {
             grid-template-columns: 1fr;
+          }
+
+          .project-overlay {
+            opacity: 1 !important;
+            background: rgba(15, 15, 31, 0.6) !important;
           }
         }
 

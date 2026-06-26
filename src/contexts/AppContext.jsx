@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react'
+import React, { createContext, useContext, useState, useEffect } from 'react'
 
 const AppContext = createContext()
 
@@ -14,6 +14,19 @@ export default function AppContextProvider({ children }) {
   const [currentProject, setCurrentProject] = useState(0)
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [activeTech, setActiveTech] = useState(null)
+  
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem('theme') || 'dark'
+  })
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    localStorage.setItem('theme', theme)
+  }, [theme])
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === 'light' ? 'dark' : 'light'))
+  }
 
   const value = {
     currentProject,
@@ -21,7 +34,9 @@ export default function AppContextProvider({ children }) {
     isMenuOpen,
     setIsMenuOpen,
     activeTech,
-    setActiveTech
+    setActiveTech,
+    theme,
+    toggleTheme
   }
 
   return (
