@@ -1,17 +1,18 @@
 import React, { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useApp } from '../contexts/AppContext'
 
 const Hero = () => {
+  const { theme } = useApp()
   const [currentRole, setCurrentRole] = useState(0)
-  const [showFixedSchedule, setShowFixedSchedule] = useState(false)
+  const [documentPreview, setDocumentPreview] = useState(null)
+  const [hideDocumentActions, setHideDocumentActions] = useState(false)
 
   const roles = [
-    "Software Developer (SDE 1)",
     "Full Stack Developer",
-    "Database Administrator",
+    "Backend & AI Engineer",
     "Data Analyst",
-    "IT Trainer"
   ]
 
   useEffect(() => {
@@ -22,27 +23,15 @@ const Hero = () => {
   }, [])
 
   useEffect(() => {
-    const handleScroll = () => {
-      const appointmentEl = document.getElementById('appointment')
-      let inAppointmentSection = false
-
-      if (appointmentEl) {
-        const rect = appointmentEl.getBoundingClientRect()
-        // Hide when the top of the appointment section is visible in the viewport
-        if (rect.top < window.innerHeight) {
-          inAppointmentSection = true
-        }
-      }
-
-      if (window.scrollY > 300 && !inAppointmentSection) {
-        setShowFixedSchedule(true)
-      } else {
-        setShowFixedSchedule(false)
-      }
-    }
-    window.addEventListener('scroll', handleScroll)
-    handleScroll() // Initial check
-    return () => window.removeEventListener('scroll', handleScroll)
+    const sections = ['#appointment', '#contact', 'footer'].map((selector) => document.querySelector(selector)).filter(Boolean)
+    if (!sections.length || !('IntersectionObserver' in window)) return undefined
+    const visible = new Map(sections.map((section) => [section, false]))
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => visible.set(entry.target, entry.isIntersecting))
+      setHideDocumentActions([...visible.values()].some(Boolean))
+    }, { threshold: 0.01 })
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
   }, [])
 
   const socialLinks = [
@@ -64,7 +53,7 @@ const Hero = () => {
           <path d="M12 0C5.37 0 0 5.373 0 12c0 5.303 3.438 9.8 8.205 11.387.6.113.82-.258.82-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.84 1.236 1.84 1.236 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23a11.52 11.52 0 013.003-.404c1.018.005 2.045.138 3.003.404 2.291-1.552 3.297-1.23 3.297-1.23 .653 1.653 .242 2.874 .118 3.176 .77 .84 1.235 1.91 1.235 3.221 0 4.609 -2.807 5.624 -5.479 5.921 .43 .372 .823 1.102 .823 2.222v3.293c0 .319 .218 .694 .825 .576C20.565 21.796 24 17.3 24 12c0 -6.627 -5.373 -12 -12 -12z" />
         </svg>
       ),
-      color: '#ffffff'
+      color: '#181717'
     },
     {
       name: 'WhatsApp',
@@ -83,15 +72,6 @@ const Hero = () => {
     if (section) section.scrollIntoView({ behavior: 'smooth' })
   }
 
-  const handleDownloadResume = () => {
-    const link = document.createElement('a')
-    link.href = '/Resume_Adarsh.pdf'
-    link.download = 'Adarsh_Resume.pdf'
-    document.body.appendChild(link)
-    link.click()
-    document.body.removeChild(link)
-  }
-
   return (
     <section className="hero">
       <div className="container">
@@ -102,9 +82,7 @@ const Hero = () => {
             transition={{ duration: 0.8 }}
             className="hero-text"
           >
-            <span className="hero-greeting">
-              <span className="greeting-badge">Hi</span>, I'm
-            </span>
+            <div className="hero-eyebrow">Software Developer <span>• 1.5+ YRS EXP</span></div>
             <h1 className="hero-name gradient-text">Adarsh Kumar</h1>
             <div className="role-container">
               <AnimatePresence mode="wait">
@@ -122,13 +100,16 @@ const Hero = () => {
             </div>
 
             <p className="hero-desc">
-              Building modern, scalable, and user-centric digital experiences
-              with the AI- Integrated Softwares using MERN Stack, Django, and Data Analytics.
+              I build reliable, user-focused web applications with the MERN stack and Django,
+              and apply data analytics and AI where they add practical value.
             </p>
 
             <div className="hero-actions">
               <Link to="/projects" className="btn-primary">View My Work</Link>
-              <button onClick={() => handleScrollTo('#appointment')} className="btn-outline">Let's Talk</button>
+              <button onClick={() => handleScrollTo('#appointment')} className="hero-schedule-btn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+                Let's Talk
+              </button>
             </div>
 
             <div className="social-links">
@@ -140,9 +121,9 @@ const Hero = () => {
                   rel="noopener noreferrer"
                   className="social-icon-btn"
                   title={social.name}
-                  style={{ '--icon-color': social.color }}
+                  style={{ '--icon-color': social.name === 'GitHub' && theme === 'dark' ? '#ffffff' : social.color }}
                 >
-                  {social.icon}
+                  {social.icon}<span>{social.name}</span><span className="social-arrow" aria-hidden="true">↗</span>
                 </a>
               ))}
             </div>
@@ -169,7 +150,7 @@ const Hero = () => {
                 <div className="spinning-border"></div>
                 <div className="profile-img-inner">
                   <img
-                    src="/profile.jpg"
+                    src="/pic-adarsh.png"
                     alt="Adarsh Kumar"
                     className="profile-img"
                     onError={(e) => {
@@ -186,34 +167,31 @@ const Hero = () => {
         </div>
       </div>
 
-      {/* Small row for Resume & Appointment at bottom right corner */}
-      <div className="hero-inline-actions">
-        <button className="inline-action-btn resume" onClick={handleDownloadResume}>
-          <span className="inline-btn-icon">📄</span>
-          <span className="inline-btn-text">Download Resume</span>
-        </button>
-        <button className="inline-action-btn appointment" onClick={() => handleScrollTo('#appointment')}>
-          <span className="inline-btn-icon">📅</span>
-          <span className="inline-btn-text">Schedule Call</span>
-        </button>
-      </div>
+      {!hideDocumentActions && <div className="hero-document-actions" aria-label="Career documents">
+        <button className="document-action" onClick={() => setDocumentPreview('resume')}>Resume</button>
+        <button className="document-action" onClick={() => setDocumentPreview('cover-letter')}>Cover Letter</button>
+      </div>}
 
-      {/* Bottom Right Fixed Schedule Appointment Button (Only visible on scroll past hero) */}
-      <AnimatePresence>
-        {showFixedSchedule && (
-          <motion.button
-            initial={{ opacity: 0, scale: 0.85, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.85, y: 10 }}
-            transition={{ duration: 0.25 }}
-            className="fixed-schedule-btn"
-            onClick={() => handleScrollTo('#appointment')}
-          >
-            <span className="fixed-btn-icon">📅</span>
-            <span className="fixed-btn-text">Schedule Appointment</span>
-          </motion.button>
-        )}
-      </AnimatePresence>
+      {documentPreview && (
+        <div className="document-modal-backdrop" onClick={() => setDocumentPreview(null)}>
+          <section className="document-modal" role="dialog" aria-modal="true" aria-labelledby="document-title" onClick={(event) => event.stopPropagation()}>
+            <header className="document-modal-header">
+              <h2 id="document-title">{documentPreview === 'resume' ? 'Resume' : 'Cover Letter'}</h2>
+              <button className="document-close" onClick={() => setDocumentPreview(null)} aria-label="Close preview">×</button>
+            </header>
+            {documentPreview === 'resume' ? (
+              <div className="resume-preview-stage">
+                <img className="resume-preview-image" src="/resume-adarsh-preview.png" alt="Full page preview of Adarsh Kumar's resume" />
+              </div>
+            ) : (
+              <iframe className="cover-letter-preview-frame" src="/coverletter-adarsh-preview.html" title="Adarsh Kumar cover letter preview" />
+            )}
+            <footer className="document-modal-footer">
+              <a className="btn-primary" href={documentPreview === 'resume' ? '/resume-adarsh.pdf' : '/coverletter-adarsh.docx'} download={documentPreview === 'resume' ? 'Adarsh_Kumar_Resume.pdf' : 'Adarsh_Kumar_Cover_Letter.docx'}>Download {documentPreview === 'resume' ? 'resume' : 'cover letter'}</a>
+            </footer>
+          </section>
+        </div>
+      )}
 
       {/* Scroll Down Indicator */}
       <div className="scroll-down-indicator" onClick={() => handleScrollTo('#about')}>
@@ -238,6 +216,22 @@ const Hero = () => {
           align-items: center;
         }
 
+        .hero-eyebrow {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          margin-bottom: 0.85rem;
+          padding: 0.4rem 0.8rem;
+          border: 1px solid rgba(59, 130, 246, 0.24);
+          border-radius: 999px;
+          background: rgba(59, 130, 246, 0.08);
+          color: var(--primary);
+          font-size: 0.78rem;
+          text-transform: uppercase;
+          letter-spacing: 0.08em;
+          font-weight: 700;
+        }
+        .hero-eyebrow span { color: var(--text-muted); }
         .hero-greeting {
           font-size: 1.25rem;
           color: var(--text-muted);
@@ -305,29 +299,40 @@ const Hero = () => {
           gap: 1rem;
           margin-bottom: 3rem;
         }
+        .hero-schedule-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; padding: 0.8rem 2rem; border: 1px solid #059669; border-radius: 50px; background: transparent; color: var(--text-main); font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: var(--transition); }
+        .hero-schedule-btn svg { width: 18px; height: 18px; fill: none; stroke: #059669; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .hero-schedule-btn:hover { background: #059669; color: #fff; transform: translateY(-2px); }
+        .hero-schedule-btn:hover svg { stroke: #fff; }
 
         .social-links {
           display: flex;
-          gap: 1.25rem;
+          gap: 0.6rem;
+          flex-wrap: wrap;
         }
 
         .social-icon-btn {
-          width: 45px;
-          height: 45px;
+          min-height: 42px;
+          padding: 0.55rem 0.8rem;
+          gap: 0.5rem;
           display: flex;
           align-items: center;
           justify-content: center;
-          color: var(--text-muted);
           background: var(--bg-card);
           border: 1px solid var(--border);
-          border-radius: 12px;
+          border-radius: 999px;
+          font-size: 0.82rem;
+          font-weight: 600;
+          color: var(--text-main);
           transition: var(--transition);
         }
 
         .social-icon-btn svg {
-          width: 20px;
-          height: 20px;
+          width: 16px;
+          height: 16px;
+          color: var(--icon-color);
         }
+        :global([data-theme="dark"]) .social-icon-btn[title="GitHub"] svg { color: #fff; }
+        .social-arrow { color: var(--text-muted); font-size: 0.8rem; }
 
         .social-icon-btn:hover {
           color: white;
@@ -349,10 +354,11 @@ const Hero = () => {
         .profile-wrapper {
           position: relative;
           width: 100%;
-          max-width: 250px;
+          max-width: 330px;
           margin: 0 auto;
           transform-style: preserve-3d;
         }
+        .profile-stack-badge { position: absolute; z-index: 3; left: -1rem; bottom: 1.25rem; padding: 0.65rem 0.9rem; border: 1px solid var(--border); border-radius: 12px; background: var(--primary); color: #fff; box-shadow: 0 8px 24px rgba(0,0,0,.14); font-size: 0.82rem; font-weight: 600; white-space: nowrap; }
 
         .profile-glow {
           position: absolute;
@@ -364,7 +370,7 @@ const Hero = () => {
           background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
           filter: blur(40px);
           z-index: 0;
-          animation: pulseGlow 8s infinite alternate ease-in-out;
+          opacity: 0.75;
         }
 
         @keyframes pulseGlow {
@@ -379,35 +385,26 @@ const Hero = () => {
           position: relative;
           z-index: 1;
           overflow: hidden;
-          background: var(--bg-card);
-          box-shadow: 0 0 25px var(--primary-glow);
+          padding: 5px;
+          background: linear-gradient(145deg, rgba(148, 163, 184, 0.7), rgba(51, 65, 85, 0.2));
+          box-shadow: 0 0 0 1px var(--border), 0 18px 45px rgba(15, 23, 42, 0.18), 0 0 25px var(--primary-glow);
         }
 
         .spinning-border {
-          position: absolute;
-          inset: -50%;
-          background: conic-gradient(
-            from 0deg,
-            var(--primary-light) 0%,
-            var(--secondary) 25%,
-            var(--accent) 50%,
-            var(--primary-light) 75%,
-            var(--secondary) 100%
-          );
-          animation: spinBorder 4s linear infinite;
-          z-index: 0;
+          display: none;
         }
 
         .profile-img-inner {
           position: absolute;
-          inset: 3px; /* Thin border effect */
+          inset: 5px;
           border-radius: 50%;
-          background: var(--bg-main);
+          background: transparent;
           overflow: hidden;
           z-index: 1;
           display: flex;
           align-items: center;
           justify-content: center;
+          box-shadow: 0 18px 45px rgba(30, 41, 59, 0.2), 0 0 30px var(--primary-glow);
         }
 
         @keyframes spinBorder {
@@ -458,57 +455,33 @@ const Hero = () => {
           border-radius: 50%;
         }
 
-        /* Inline Actions Row positioned at bottom right corner of Hero section */
-        .hero-inline-actions {
-          position: absolute;
-          bottom: 2rem;
-          right: 2rem;
-          display: flex;
-          gap: 0.5rem;
-          z-index: 50;
-        }
-
-        .inline-action-btn {
+        .hero-document-actions { position: fixed; right: 1.5rem; bottom: 1.5rem; display: flex; gap: 0.6rem; z-index: 1000; }
+        .document-action {
           display: flex;
           align-items: center;
-          gap: 0.35rem;
-          padding: 0.28rem 0.65rem;
-          border-radius: 50px; /* Modern pill shape */
-          border: 1px solid rgba(255, 255, 255, 0.1);
+          padding: 0.75rem 1.1rem;
+          border-radius: 999px;
+          border: 1px solid var(--border);
           color: white;
           cursor: pointer;
           transition: var(--transition);
-          font-size: 0.65rem;
-          font-weight: 500;
-          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+          font-size: 0.86rem;
+          font-weight: 600;
+          background: var(--primary);
+          box-shadow: 0 8px 22px var(--primary-glow);
         }
-
-        .inline-action-btn.resume {
-          background: linear-gradient(135deg, #040550ff, #161092ff);
-        }
-
-        .inline-action-btn.resume:hover {
-          background: linear-gradient(135deg, #0a1bb6ff, #2225e3ff);
-          transform: translateY(-2px);
-          box-shadow: 0 6px 18px rgba(24, 27, 226, 0.35);
-        }
-
-        .inline-action-btn.appointment {
-          background: linear-gradient(135deg, #046228ff, #08ac47ff);
-        }
-
-        .inline-action-btn.appointment:hover {
-          background: linear-gradient(135deg, #05a834ff, #0b9c39ff);
-          transform: translateY(-2px);
-          box-shadow: 0 6px 18px rgba(16, 237, 45, 0.35);
-        }
-
-        .inline-btn-icon {
-          font-size: 0.95rem;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
+        .document-action:hover { background: var(--primary-light); transform: translateY(-2px); }
+        .document-modal-backdrop { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: center; padding: 1rem; background: rgba(7, 10, 20, 0.72); backdrop-filter: blur(8px); }
+        .document-modal { display: flex; flex-direction: column; width: min(900px, 100%); height: min(88vh, 900px); overflow: hidden; border: 1px solid var(--border); border-radius: 20px; background: var(--bg-main); color: var(--text-main); box-shadow: 0 24px 80px rgba(0,0,0,.35); }
+        .document-modal-header, .document-modal-footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem 1.25rem; background: var(--bg-card); }
+        .document-modal-header h2 { margin: 0; font-size: 1.2rem; }
+        .document-close { width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 50%; background: transparent; color: var(--text-main); font-size: 1.5rem; cursor: pointer; }
+        .resume-preview-stage { flex: 1; min-height: 0; display: grid; place-items: center; overflow: auto; padding: 0.5rem; background: #292929; }
+        .resume-preview-image { display: block; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 4px 18px rgba(0,0,0,.35); }
+        .cover-letter-preview-frame { flex: 1; width: 100%; min-height: 0; border: 0; background: #fff; }
+        .document-modal-footer { justify-content: flex-end; }
+        .document-modal-footer .btn-primary { width: auto; }
+        @media (max-width: 480px) { .hero-document-actions { right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); } .document-action { padding: 0.7rem 1rem; font-size: 0.8rem; } .document-modal-backdrop { padding: 0; } .document-modal { width: 100vw; height: 100dvh; max-height: 100dvh; border-radius: 0; border: 0; } .document-modal-header { padding-top: max(1rem, env(safe-area-inset-top)); } .document-modal-footer { padding-bottom: max(1rem, env(safe-area-inset-bottom)); } .document-modal-footer .btn-primary { width: 100%; } }
 
         /* Fixed Schedule Call Button */
         .fixed-schedule-btn {
@@ -580,6 +553,7 @@ const Hero = () => {
         }
 
         @media (max-width: 968px) {
+          .hero-eyebrow { font-size: 0.72rem; padding: 0.38rem 0.72rem; gap: 0.35rem; letter-spacing: 0.055em; }
           .hero {
             padding: 50px 0 80px;
             min-height: 100vh;
@@ -646,46 +620,41 @@ const Hero = () => {
           .social-links {
             justify-content: center;
             margin-bottom: 0;
-            gap: 1.25rem;
+            gap: 0.35rem;
+            flex-wrap: nowrap;
+            width: 100%;
           }
 
           .social-icon-btn {
-            width: 44px;
-            height: 44px;
-            border-radius: 10px;
+            min-height: 40px;
+            width: auto;
+            height: auto;
+            flex: 0 1 auto;
+            padding: 0.5rem 0.58rem;
+            gap: 0.32rem;
+            font-size: 0.72rem;
+            white-space: nowrap;
           }
 
           .social-icon-btn svg {
-            width: 18px;
-            height: 18px;
+            width: 14px;
+            height: 14px;
           }
+          .social-arrow { display: none; }
 
+          .hero-visual { display: flex; width: 100%; min-height: 180px; overflow: visible; }
           .profile-wrapper {
-            max-width: 160px;
+            width: 170px;
+            max-width: 170px;
             margin: 0 auto;
           }
-
-          .hero-inline-actions {
-            position: absolute !important;
-            bottom: 1.25rem !important;
-            right: 1.25rem !important;
-            margin-top: 0 !important;
-            gap: 0.6rem;
-            z-index: 50;
-          }
-
-          .inline-action-btn {
-            padding: 0.25rem 0.55rem;
-            font-size: 0.62rem;
-          }
-
-          .inline-btn-icon {
-            font-size: 0.85rem;
-          }
+          .profile-stack-badge { display: none; }
+          .profile-img-container { aspect-ratio: 1; border-radius: 50%; }
+          .profile-img-inner, .profile-fallback { border-radius: 50%; }
 
           .scroll-down-indicator {
             position: absolute !important;
-            bottom: 1rem !important;
+            bottom: 5.25rem !important;
             left: 50% !important;
             transform: translateX(-50%) !important;
             margin: 0 !important;
@@ -706,15 +675,14 @@ const Hero = () => {
             font-size: 0.65rem;
           }
 
-          .fixed-schedule-btn {
-            bottom: 1.25rem;
-            right: 1.25rem;
-            padding: 0.38rem 0.85rem;
-            font-size: 0.68rem;
-          }
+        }
+
+        @media (max-width: 767px) {
+          .scroll-down-indicator { display: none !important; }
         }
 
         @media (max-width: 480px) {
+          .hero-eyebrow { font-size: 0.64rem; padding: 0.34rem 0.62rem; letter-spacing: 0.045em; }
           .hero-actions {
             flex-direction: column;
             gap: 0.6rem;
@@ -725,7 +693,7 @@ const Hero = () => {
             margin-right: auto;
           }
           
-          .btn-primary, .btn-outline {
+          .btn-primary, .hero-schedule-btn {
             width: 100%;
             padding: 0.75rem 1.5rem;
             font-size: 0.9rem;
@@ -735,12 +703,6 @@ const Hero = () => {
             text-align: center !important;
           }
 
-          .fixed-schedule-btn {
-            bottom: 1rem;
-            right: 1rem;
-            padding: 0.35rem 0.8rem;
-            font-size: 0.65rem;
-          }
         }
       `}</style>
     </section>

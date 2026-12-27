@@ -620,6 +620,7 @@ const Appointment = () => {
         }
 
         @media (max-width: 768px) {
+          .appointment-info-row { display: none; }
           .appointment-form-grid {
             grid-template-columns: 1fr;
             gap: 1.25rem;

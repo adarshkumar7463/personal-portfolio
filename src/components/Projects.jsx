@@ -238,7 +238,7 @@ const Projects = () => {
         .project-links-overlay {
           position: absolute;
           inset: 0;
-          background: rgba(10, 10, 12, 0.85);
+          background: var(--bg-nav);
           display: flex;
           align-items: center;
           justify-content: center;

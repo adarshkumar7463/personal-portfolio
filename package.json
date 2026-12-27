@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "assets:sync": "python scripts/sync-document-previews.py",
     "preview": "vite preview"
   },
   "dependencies": {

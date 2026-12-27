@@ -1,5 +1,9 @@
 # React + Vite
 
+## Updating the Resume Preview
+
+While `npm run dev` is running, replacing `public/resume-adarsh.pdf` or `public/coverletter-adarsh.docx` automatically rebuilds its preview and refreshes the page. To sync previews manually, run `npm run assets:sync` (requires Python with `python-docx` and Poppler's `pdftoppm` on `PATH`, or set `POPPLER_BIN`).
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

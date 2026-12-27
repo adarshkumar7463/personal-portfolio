@@ -7,7 +7,6 @@ import NotFound from './pages/NotFound'
 import AppContextProvider from './contexts/AppContext'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
-import ParticleBackground from './components/ParticleBackground'
 import './index.css'
 import './App.css'
 
@@ -32,7 +31,6 @@ function App() {
     <AppContextProvider>
       <BrowserRouter>
         <ScrollToTop />
-        <ParticleBackground />
         <Navbar />
         <Routes>
           <Route path="/" element={<Home />} />

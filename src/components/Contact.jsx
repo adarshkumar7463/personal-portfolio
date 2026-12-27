@@ -93,13 +93,13 @@ const Contact = () => {
           {/* Simple Contact options row below the form (Send Email, Call Now, Message Now) */}
           <div className="contact-options-row">
             <button className="contact-option-btn glass-card" onClick={handleEmailClick} style={{ '--btn-color': '#6366f1' }}>
-              <span className="btn-icon">✉️</span> Send Email
+              <span className="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span> Send Email
             </button>
             <button className="contact-option-btn glass-card" onClick={handlePhoneClick} style={{ '--btn-color': '#10b981' }}>
-              <span className="btn-icon">📱</span> Call Now
+              <span className="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24c1.12.37 2.33.56 3.57.56a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.61 21 3 13.39 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.24.19 2.45.56 3.57a1 1 0 0 1-.25 1.02z"/></svg></span> Call Now
             </button>
             <button className="contact-option-btn glass-card" onClick={handleWhatsAppClick} style={{ '--btn-color': '#25D366' }}>
-              <span className="btn-icon">💬</span> Message Now
+              <span className="btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.08 0C5.5 0 .15 5.35.15 11.93c0 2.1.55 4.16 1.6 5.97L.05 24l6.26-1.64a11.9 11.9 0 0 0 5.76 1.47h.01c6.58 0 11.93-5.35 11.93-11.93 0-3.19-1.24-6.18-3.49-8.42ZM12.08 21.8h-.01a9.87 9.87 0 0 1-5.03-1.37l-.36-.22-3.73.98 1-3.64-.24-.38a9.88 9.88 0 0 1-1.52-5.24c0-5.46 4.45-9.9 9.9-9.9a9.83 9.83 0 0 1 7 2.9 9.83 9.83 0 0 1 2.9 7c0 5.46-4.45 9.9-9.91 9.9Zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.14-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.38-.03-.53-.07-.15-.67-1.61-.91-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.06 2.87 1.21 3.07.15.2 2.09 3.2 5.07 4.49.71.31 1.26.49 1.69.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.69.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35Z"/></svg></span> Message Now
             </button>
           </div>
         </div>
@@ -244,6 +244,8 @@ const Contact = () => {
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
+        @media (max-width: 767px) { .contact-options-row { display: none; } }
+
         /* Contact options row below the form */
         .contact-options-row {
           display: flex;
@@ -279,30 +281,15 @@ const Contact = () => {
         }
 
         .btn-icon {
-          font-size: 0.95rem;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          color: var(--btn-color);
         }
+        .btn-icon svg { display: block; width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
         @media (max-width: 600px) {
           .contact-form { padding: 1.25rem; }
-          .contact-options-row {
-            flex-direction: row;
-            flex-wrap: nowrap;
-            overflow-x: auto;
-            justify-content: flex-start;
-            gap: 0.5rem;
-            padding: 0.5rem 0.25rem;
-            width: 100%;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: none;
-          }
-          .contact-options-row::-webkit-scrollbar {
-            display: none;
-          }
-          .contact-option-btn {
-            flex-shrink: 0;
-            font-size: 0.75rem;
-            padding: 0.45rem 0.85rem;
-          }
           .form-row {
             grid-template-columns: 1fr;
             gap: 0;

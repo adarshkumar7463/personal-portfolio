@@ -459,7 +459,7 @@ const ProjectsPage = () => {
           left: 0;
           width: 100%;
           height: 100%;
-          background: rgba(15, 15, 31, 0.95);
+          background: var(--bg-nav);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -480,7 +480,7 @@ const ProjectsPage = () => {
           padding: 0.8rem 1.5rem;
           border: 2px solid var(--glass-border);
           border-radius: 40px;
-          color: var(--light);
+          color: var(--text-main);
           text-decoration: none;
           font-weight: 600;
           transition: all 0.3s ease;
@@ -834,7 +834,7 @@ const ProjectsPage = () => {
 
           .project-overlay {
             opacity: 1 !important;
-            background: rgba(15, 15, 31, 0.6) !important;
+          background: var(--bg-nav) !important;
           }
         }
 

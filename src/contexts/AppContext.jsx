@@ -16,7 +16,12 @@ export default function AppContextProvider({ children }) {
   const [activeTech, setActiveTech] = useState(null)
   
   const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('theme') || 'dark'
+    const themeDefaultVersion = 'light-default-v1'
+    if (localStorage.getItem('theme-default-version') !== themeDefaultVersion) {
+      localStorage.setItem('theme', 'light')
+      localStorage.setItem('theme-default-version', themeDefaultVersion)
+    }
+    return localStorage.getItem('theme') || 'light'
   })
 
   useEffect(() => {

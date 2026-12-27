@@ -52,10 +52,9 @@ const Navbar = () => {
     <>
       <nav className={`navbar ${isScrolled ? 'scrolled' : ''}`}>
         <div className="container">
-          <div className="navbar-brand" onClick={() => handleNavClick('/', '')}>
-            <span className="brand-text gradient-text">AD</span>
-            {/* <span className="brand-dot">.</span> */}
-          </div>
+          <button className="navbar-brand" onClick={() => handleNavClick('/', '')} aria-label="Go to home">
+            <img src="/pic-adarsh.png" alt="Adarsh Kumar" className="brand-avatar" />
+          </button>
 
           <div className="nav-links">
             {navItems.map((item) => (
@@ -93,6 +92,14 @@ const Navbar = () => {
                 </svg>
               )}
             </button>
+            <a className="nav-connect" href={import.meta.env.VITE_LINKEDIN_URL} target="_blank" rel="noopener noreferrer" aria-label="Connect on LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+              <span>Connect</span>
+            </a>
+            <button className="nav-schedule" onClick={() => handleNavClick('/', '#appointment')}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+              <span>Schedule Call</span>
+            </button>
             <button
               className="mobile-toggle"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -118,6 +125,16 @@ const Navbar = () => {
               {item.label}
             </button>
           ))}
+        </div>
+        <div className="drawer-cta-row">
+          <a className="nav-connect" href={import.meta.env.VITE_LINKEDIN_URL} target="_blank" rel="noopener noreferrer" onClick={() => setIsMobileMenuOpen(false)}>
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
+            Connect
+          </a>
+          <button className="nav-schedule" onClick={() => handleNavClick('/', '#appointment')}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+            Schedule Call
+          </button>
         </div>
       </div>
 
@@ -156,11 +173,21 @@ const Navbar = () => {
         .navbar-brand {
           cursor: pointer;
           display: flex;
-          align-items: baseline;
-          gap: 2px;
+          align-items: center;
+          padding: 0;
+          border: 0;
+          background: transparent;
           flex-shrink: 0;
           transition: var(--transition);
         }
+
+        .brand-avatar { width: 44px; height: 44px; object-fit: cover; border-radius: 50%; border: 0; box-shadow: 0 0 20px var(--primary-glow), 0 5px 16px rgba(15, 23, 42, 0.2); }
+        .nav-connect { display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.58rem 0.9rem; border: 1px solid #0a66c2; border-radius: 999px; background: linear-gradient(135deg, #0757a6, #0a66c2); color: #fff; font-size: 0.82rem; font-weight: 600; transition: var(--transition); box-shadow: 0 5px 16px rgba(10, 102, 194, 0.23); }
+        .nav-connect svg { width: 16px; height: 16px; color: #fff; }
+        .nav-connect:hover { border-color: #1684e0; background: linear-gradient(135deg, #0a66c2, #1684e0); transform: translateY(-1px); }
+        .nav-schedule { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.62rem 1rem; border: 0; border-radius: 999px; background: linear-gradient(135deg, #047857, #059669); color: #fff; font-family: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+        .nav-schedule svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+        .nav-schedule:hover { background: linear-gradient(135deg, #059669, #10b981); }
 
         .navbar-brand:hover {
           transform: scale(1.04);
@@ -263,39 +290,46 @@ const Navbar = () => {
         /* Mobile Drawer */
         .mobile-drawer {
           position: fixed;
-          top: 0;
-          right: -100%;
-          width: 280px;
-          height: 100vh;
-          background: rgba(15, 15, 20, 0.98);
+          top: 5.25rem;
+          right: 1rem;
+          width: min(390px, calc(100vw - 2rem));
+          max-height: calc(100dvh - 6.25rem);
+          overflow-y: auto;
+          background: var(--bg-main);
           backdrop-filter: blur(20px);
-          border-left: 1px solid var(--border);
+          border: 1px solid var(--border);
+          border-radius: 20px;
           z-index: 999;
-          transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-          display: flex;
-          flex-direction: column;
-          padding-top: 5rem;
+          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+          opacity: 0;
+          visibility: hidden;
+          transform: translateY(-8px) scale(0.98);
+          transform-origin: top right;
+          transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
         }
 
         .mobile-drawer.open {
-          right: 0;
+          opacity: 1;
+          visibility: visible;
+          transform: translateY(0) scale(1);
         }
 
         .drawer-content {
-          display: flex;
-          flex-direction: column;
-          padding: 1.5rem;
-          gap: 0.5rem;
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          padding: 0.75rem;
+          gap: 0.4rem;
         }
+        .drawer-cta-row { display: none; }
 
         .drawer-item {
           background: none;
           border: none;
           color: var(--text-muted);
-          font-size: 1.1rem;
+          font-size: 0.95rem;
           font-weight: 500;
-          padding: 1rem 1.25rem;
-          text-align: left;
+          padding: 0.85rem 0.7rem;
+          text-align: center;
           border-radius: 12px;
           cursor: pointer;
           transition: var(--transition);
@@ -320,9 +354,40 @@ const Navbar = () => {
             display: none;
           }
 
+          .nav-schedule, .nav-connect { display: none; }
+          .drawer-cta-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; padding: 0 0.75rem 0.75rem; }
+          .drawer-cta-row .nav-connect, .drawer-cta-row .nav-schedule { display: inline-flex; }
+          .drawer-cta-row .nav-connect, .drawer-cta-row .nav-schedule { width: 100%; min-width: 0; justify-content: center; padding: 0.7rem 0.45rem; font-size: 0.75rem; }
+
           .mobile-toggle {
             display: flex;
           }
+        }
+        @media (max-width: 900px) {
+          .navbar { padding: 0.55rem 0; }
+          .navbar .container {
+            position: relative;
+            isolation: isolate;
+            width: calc(100% - 1.25rem);
+            max-width: none;
+            gap: 0.55rem;
+            padding: 0.45rem 0.65rem 0.45rem 0.8rem;
+            border: 1px solid transparent;
+            border-radius: 999px;
+            background: linear-gradient(var(--bg-nav), var(--bg-nav)) padding-box,
+              linear-gradient(115deg, rgba(59, 130, 246, 0.68), rgba(255, 255, 255, 0.18) 48%, rgba(16, 185, 129, 0.62)) border-box;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.13), 0 0 24px var(--primary-glow);
+          }
+          .nav-actions { gap: 0.35rem; flex-wrap: nowrap; }
+          .nav-connect, .nav-schedule { padding: 0.48rem 0.62rem; font-size: 0.7rem; gap: 0.3rem; white-space: nowrap; }
+          .nav-connect { box-shadow: 0 5px 16px rgba(10, 102, 194, 0.24); }
+          .nav-schedule { box-shadow: 0 4px 14px rgba(5, 150, 105, 0.22); }
+          .theme-toggle { width: 32px; }
+          .mobile-toggle { width: 38px; height: 38px; padding: 0; align-items: center; justify-content: center; border: 1px solid var(--border); border-radius: 50%; background: linear-gradient(145deg, var(--bg-card-hover), var(--bg-card)); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12); }
+          .brand-avatar { width: 38px; height: 38px; }
+          .mobile-drawer { top: 4.5rem; right: 0.625rem; }
         }
       `}</style>
     </>
